@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Help Desk</title>
+<style>
+:root { --bg:#f6f7f9; --fg:#1d2330; --muted:#5b6475; --card:#fff; --line:#9aa3b2; --accent:#1f6feb; --bad:#b42318; --ok:#3f6212; --warn:#b45309; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1420; --fg:#e6e9ef; --muted:#9aa3b2; --card:#171e2e; --line:#4b5568; --accent:#6ea8fe; --bad:#f97066; --ok:#a3e635; --warn:#f0b429; } }
+:root[data-theme="dark"] { --bg:#0f1420; --fg:#e6e9ef; --muted:#9aa3b2; --card:#171e2e; --line:#4b5568; --accent:#6ea8fe; --bad:#f97066; --ok:#a3e635; --warn:#f0b429; }
+body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+header { padding:16px; border-bottom:1px solid var(--line); }
+h1 { font-size:1.25rem; margin:0; } h2 { font-size:1rem; margin:0 0 8px; }
+main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; padding:16px; }
+@media (max-width:860px) { main { grid-template-columns:1fr; } }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+.tw { overflow-x:auto; max-width:100%; }
+table { width:100%; border-collapse:collapse; font-size:.85rem; }
+th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+td.nw, th.nw { white-space:nowrap; }
+input, textarea, button, select { font:inherit; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); max-width:100%; }
+textarea { width:100%; min-height:90px; }
+button { cursor:pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+.legend { color:var(--muted); font-size:.85rem; }
+.bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); } .warn { color:var(--warn); }
+.step { border-left:3px solid var(--line); padding:4px 8px; margin:6px 0; }
+.step.approval { border-color:var(--warn); } .step.human { border-color:var(--accent); }
+.audit { font-size:.8rem; color:var(--muted); }
+#msg { color:var(--muted); font-size:.85rem; min-height:1.2em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>IT Help Desk</h1>
+  <p class="legend">Ticket triage and runbook suggestions. Nothing here changes a real account or device; completing a step records that an operator says they did it. Use synthetic names in the lab.</p>
+</header>
+<main>
+  <div style="display:grid;gap:16px;align-content:start">
+    <section aria-labelledby="new-h">
+      <h2 id="new-h">New ticket</h2>
+      <div class="row"><label for="requester">Requester</label><input id="requester" maxlength="80" value="alice.example" size="18"></div>
+      <div class="row"><label for="subject" style="min-width:4em">Subject</label><input id="subject" maxlength="140" style="flex:1" value="Locked out of my account"></div>
+      <textarea id="body" maxlength="4000" aria-label="Ticket body">I am locked out after too many attempts this morning.</textarea>
+      <div class="row"><button id="submit">Submit ticket</button></div>
+    </section>
+    <section aria-labelledby="list-h">
+      <h2 id="list-h">Tickets</h2>
+      <div class="row"><label for="filter">Status</label>
+        <select id="filter"><option value="">all</option><option>triaged</option><option>in_progress</option><option>resolved</option><option>escalated</option><option>routed_security</option></select>
+        <button id="refresh">Refresh</button></div>
+      <div class="tw"><table><thead><tr><th class="nw">#</th><th>Subject</th><th class="nw">Category</th><th class="nw">Priority</th><th class="nw">Status</th></tr></thead><tbody id="tickets"></tbody></table></div>
+    </section>
+    <p id="metrics" class="legend" role="status"></p>
+  </div>
+  <section aria-labelledby="detail-h" id="detail-section">
+    <h2 id="detail-h">Ticket detail</h2>
+    <p class="legend" id="detail-empty">Select a ticket to see its triage reasons, runbook and audit trail.</p>
+    <div id="detail" hidden></div>
+  </section>
+</main>
+<p id="msg" role="status" aria-live="polite" style="padding:0 16px"></p>
+<script src="/static/app.js"></script>
+</body>
+</html>
